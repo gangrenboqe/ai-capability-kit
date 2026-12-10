@@ -1,0 +1,19 @@
+{
+  "prompt": "prompts/v3.md",
+  "models": [
+    {
+      "id": "deepseek-v3.2",
+      "label": "DeepSeek-V3.2（基线）",
+      "base_url": "http://127.0.0.1:20128/v1",
+      "model": "siliconflow/deepseek-ai/DeepSeek-V3.2",
+      "note": "2026-10-29 实测 12/25；2026-11-29 本机网关补跑：上游余额不足（401/402），未得分"
+    },
+    {
+      "id": "model-2",
+      "label": "第二家模型（Kiro）",
+      "base_url": "http://127.0.0.1:20128/v1",
+      "model": "kr/GPT-5.6 Terra",
+      "note": "2026-11-29 本机网关补跑：kiro 无活动模型目录（400），未得分"
+    }
+  ]
+}

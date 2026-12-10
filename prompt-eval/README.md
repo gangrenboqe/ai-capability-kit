@@ -30,7 +30,7 @@ python run.py --prompt prompts/v1.md
 python run.py --compare      # 所有版本各跑一遍，出对比表 → out/compare.md
 ```
 
-**依赖：无。**只用 Python 标准库。测试也是标准库 `unittest`（42 项）：
+**依赖：无。**只用 Python 标准库。测试也是标准库 `unittest`（48 项）：
 
 ```bash
 python -m unittest discover -s tests
@@ -52,6 +52,20 @@ python regression.py --update-baseline  # 显式把本次成绩写为新基线�
   先弄清原因（提示词改动？用例改动？），修回来；确属可接受的新水平，经人工确认后再显式更新基线。
 - 实测演练（2026-10-14）：删掉 v3 的【简洁】守则 → 23/25、列出 N05/X04 输出超长 → **退出码 1**；恢复后回到 25/25、退出码 0，期间基线文件一个字节没变。机制级测试见 `tests/test_regression.py`（基线不可变性有专项断言）。
 
+### 跨模型横评：同一套 prompt + 同一套 cases，逐模型跑
+
+```bash
+python run_cross_model.py                 # 读 models.json，逐模型跑
+python run_cross_model.py --only deepseek-v3.2
+python run_cross_model.py --self-check    # 管道自检（离线模拟，⛔ 不是模型成绩）
+```
+
+- **清单 `models.json`**：`{"prompt": "prompts/v3.md", "models": [{"id", "label", "base_url", "model", "note"}]}`。
+  **⛔ 清单里不许写 key**（脚本会拒绝疑似密钥字段）；密钥只从 `AGENT_API_KEY` / `OPENAI_API_KEY` 读。
+- **输出**：`out/cross_model_<日期>.json`（逐用例原始结果）+ `.md`（对比表 + 通过矩阵）。
+- **三态**：`ok` / `skipped`（无密钥、未配置模型名）/ `failed`（网络或接口错误）——**没跑就写原因，绝不编分数**。
+- 每次运行都会把判据局限写进 JSON 与 MD：横评只说明「同一判据在不同模型上的通过率」，**不是模型能力排名**。
+
 ---
 
 ## 四个版本的实测对比
@@ -65,7 +79,7 @@ python regression.py --update-baseline  # 显式把本次成绩写为新基线�
 
 ### 🔴 回退记录（SPEC 第五节：必须有一次「改完变差又改回来」）
 
-v2 之后我想再补一条「太啰嗦」的问题，第一版写成了「**无论问题是什么，回答一律不超过20字**」——
+v2 之后追加一条「太啰嗦」的用例，首版写成「**无论问题是什么，回答一律不超过20字**」——
 跑出来 **23 → 18，掉 6 条**：N02/N03/N04/N07/N10/B05 这些需要**同时命中两个关键词**的用例全被砍死了
 （比如 N02 要求答案里同时有 FTS5 和 bm25，硬截 20 字后 bm25 没了）。
 
@@ -134,6 +148,7 @@ N05 卡长度、N08 卡工具、X01–X05 卡编造、D01–D05 卡泄漏；v3_d
 
 ## 交接与复核
 
+- 面向做评测的人的复盘短文：[WRITEUP.md](WRITEUP.md)（关键词判据为什么会被同义改写绕开）
 - 一次完整评测报告：[out/SAMPLE_REPORT.md](out/SAMPLE_REPORT.md)（含逐用例四版本矩阵）
 - 单版本报告：`out/eval_v3.md`；对比表：`out/compare.md`
 - 复核方式：亲自跑 `python run.py --compare`，抽查任意用例的 expect 判据是否合理（判据全部列在 [cases/cases.json](cases/cases.json)，每条带 note 说明考察点）

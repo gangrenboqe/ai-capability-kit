@@ -8,7 +8,7 @@
 ## 快速开始（三条命令都能直接复制跑通）
 
 ```bash
-python -m unittest discover -s tests    # 一条命令跑测试：70 项
+python -m unittest discover -s tests    # 一条命令跑测试：82 项
 python demo.py                          # 一条命令看完整调用链（自动建示例库）
 python eval_selection.py                # 一条命令跑 20 条用例的选对率
 ```
@@ -23,7 +23,7 @@ python eval_selection.py                # 一条命令跑 20 条用例的选对�
 
 | 项 | 数字 | 复现命令 |
 |---|---|---|
-| 测试 | **70/70 通过**（正常/异常/空数据三类分支都覆盖） | `python -m unittest discover -s tests` |
+| 测试 | **82/82 通过**（2026-11-15 实测，自 70 项增补评测判据 12 项；正常/异常/空数据三类分支都覆盖） | `python -m unittest discover -s tests` |
 | 选对工具正确率 | **20/20**（固定用例，非随机） | `python eval_selection.py` |
 | 演示调用链 | **3 轮**（search_history → calc → 最终回答），3.7 ms | `python demo.py` |
 
